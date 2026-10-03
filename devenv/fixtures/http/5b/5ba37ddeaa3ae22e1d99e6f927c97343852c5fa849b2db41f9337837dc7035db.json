@@ -1,1 +1,115 @@
-{"url": "https://sysco.wd5.myworkdayjobs.com/wday/cxs/sysco/syscocareers/jobs", "body": "{\"appliedFacets\": {}, \"limit\": 20, \"offset\": 0, \"searchText\": \"frontend\"}", "response": {"total": 4, "jobPostings": [{"title": "Quality Engineer", "externalPath": "/job/Sysco-LABS-----Sri-Lanka/Quality-Engineer_R267871", "locationsText": "Sysco LABS  -  Sri Lanka", "postedOn": "Posted 8 Days Ago", "bulletFields": ["R267871"]}, {"title": "Associate Software Architect", "externalPath": "/job/Sysco-LABS-----Sri-Lanka/Associate-Software-Architect_R252321-1", "locationsText": "Sysco LABS  -  Sri Lanka", "postedOn": "Posted 11 Days Ago", "bulletFields": ["R252321"]}, {"title": "Technical Lead \u2013 Java / Full Stack\u202f", "externalPath": "/job/Sysco-LABS-----Sri-Lanka/Associate-Technical-Lead---Android_R235620-1", "locationsText": "Sysco LABS  -  Sri Lanka", "postedOn": "Posted 14 Days Ago", "bulletFields": ["R235620"]}, {"title": "Principal Software Architect, Warehouse Technology - GSC -US", "externalPath": "/job/Sysco-Corporate/Principle-Software-Architect--Commercial-Technology---GSC--US_R262421", "locationsText": "Sysco Corporate", "postedOn": "Posted 30+ Days Ago", "bulletFields": ["R262421"]}], "facets": [{"facetParameter": "jobFamilyGroup", "descriptor": "Job Category", "values": [{"descriptor": "Sysco Technology", "id": "ff9b973fe5191022b20f1e7c801a0000", "count": 3}, {"descriptor": "USA Sysco Technology", "id": "b014cc62fe6601e773d7027cc9289027", "count": 1}]}, {"facetParameter": "hiringCompany", "descriptor": "Company", "values": [{"descriptor": "SL0588 Sysco Labs Technologies, Pvt. Ltd.", "id": "46b39d02054a01062420a9b78012ba97", "count": 3}, {"descriptor": "US6469 Sysco Payroll, Division of Sysco Resources Services, LLC", "id": "b014cc62fe6601e30630832c03295568", "count": 1}]}, {"facetParameter": "workerSubType", "descriptor": "Job Type", "values": [{"descriptor": "Regular", "id": "b014cc62fe660132e71dbbb1da283644", "count": 4}]}, {"facetParameter": "timeType", "descriptor": "Time Type", "values": [{"descriptor": "Full time", "id": "821fceadda7401d32f15e8e7e5255500", "count": 4}]}, {"facetParameter": "locationMainGroup", "values": [{"facetParameter": "locations", "descriptor": "Locations", "values": [{"descriptor": "Sysco Corporate", "id": "b014cc62fe6601fb96ca5918d528662a", "count": 1}, {"descriptor": "Sysco LABS  -  Sri Lanka", "id": "b014cc62fe6601b8d666502cd5287f36", "count": 3}]}]}], "userAuthenticated": false}}
+{
+  "url": "https://sysco.wd5.myworkdayjobs.com/wday/cxs/sysco/syscocareers/jobs",
+  "body": "{\"appliedFacets\": {}, \"limit\": 20, \"offset\": 0, \"searchText\": \"frontend\"}",
+  "response": {
+    "total": 4,
+    "jobPostings": [
+      {
+        "title": "Quality Engineer",
+        "externalPath": "/job/Sysco-LABS-----Sri-Lanka/Quality-Engineer_R267871",
+        "locationsText": "Sysco LABS  -  Sri Lanka",
+        "postedOn": "Posted 8 Days Ago",
+        "bulletFields": ["R267871"]
+      },
+      {
+        "title": "Associate Software Architect",
+        "externalPath": "/job/Sysco-LABS-----Sri-Lanka/Associate-Software-Architect_R252321-1",
+        "locationsText": "Sysco LABS  -  Sri Lanka",
+        "postedOn": "Posted 11 Days Ago",
+        "bulletFields": ["R252321"]
+      },
+      {
+        "title": "Technical Lead \u2013 Java / Full Stack\u202f",
+        "externalPath": "/job/Sysco-LABS-----Sri-Lanka/Associate-Technical-Lead---Android_R235620-1",
+        "locationsText": "Sysco LABS  -  Sri Lanka",
+        "postedOn": "Posted 14 Days Ago",
+        "bulletFields": ["R235620"]
+      },
+      {
+        "title": "Principal Software Architect, Warehouse Technology - GSC -US",
+        "externalPath": "/job/Sysco-Corporate/Principle-Software-Architect--Commercial-Technology---GSC--US_R262421",
+        "locationsText": "Sysco Corporate",
+        "postedOn": "Posted 30+ Days Ago",
+        "bulletFields": ["R262421"]
+      }
+    ],
+    "facets": [
+      {
+        "facetParameter": "jobFamilyGroup",
+        "descriptor": "Job Category",
+        "values": [
+          {
+            "descriptor": "Sysco Technology",
+            "id": "ff9b973fe5191022b20f1e7c801a0000",
+            "count": 3
+          },
+          {
+            "descriptor": "USA Sysco Technology",
+            "id": "b014cc62fe6601e773d7027cc9289027",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "facetParameter": "hiringCompany",
+        "descriptor": "Company",
+        "values": [
+          {
+            "descriptor": "SL0588 Sysco Labs Technologies, Pvt. Ltd.",
+            "id": "46b39d02054a01062420a9b78012ba97",
+            "count": 3
+          },
+          {
+            "descriptor": "US6469 Sysco Payroll, Division of Sysco Resources Services, LLC",
+            "id": "b014cc62fe6601e30630832c03295568",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "facetParameter": "workerSubType",
+        "descriptor": "Job Type",
+        "values": [
+          {
+            "descriptor": "Regular",
+            "id": "b014cc62fe660132e71dbbb1da283644",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "facetParameter": "timeType",
+        "descriptor": "Time Type",
+        "values": [
+          {
+            "descriptor": "Full time",
+            "id": "821fceadda7401d32f15e8e7e5255500",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "facetParameter": "locationMainGroup",
+        "values": [
+          {
+            "facetParameter": "locations",
+            "descriptor": "Locations",
+            "values": [
+              {
+                "descriptor": "Sysco Corporate",
+                "id": "b014cc62fe6601fb96ca5918d528662a",
+                "count": 1
+              },
+              {
+                "descriptor": "Sysco LABS  -  Sri Lanka",
+                "id": "b014cc62fe6601b8d666502cd5287f36",
+                "count": 3
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "userAuthenticated": false
+  }
+}
