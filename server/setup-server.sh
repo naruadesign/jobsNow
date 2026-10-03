@@ -1,6 +1,6 @@
 #!/bin/bash
 # One-time preparation of a fresh Ubuntu 24.04 server. Runs ON THE SERVER as root
-# (deploy.sh --setup runs it for you). Safe to run again.
+# (see server/README.md → First-time setup). Safe to run again.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run as root." >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive

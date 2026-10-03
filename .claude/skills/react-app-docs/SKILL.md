@@ -30,7 +30,7 @@ change** as the code, then verify with the check script. Paths below are relativ
    | `vite.config.ts`, ports, proxy, `tsconfig.json` | Project structure, Scripts, Developer commands |
    | Styles, tokens, themes, breakpoints in `index.css` | Features (theme/phone rows), Conventions |
    | Fonts, CSP, external assets | Features (Self-hosted fonts), How it fits together |
-   | Deploy flow: `server/Dockerfile`, `server/deploy.sh`, `./jobsnow open` build logic | Deploy |
+   | Deploy flow: `server/Dockerfile`, `server/deploy.sh`, `server/ops/`, `.github/workflows/`, `./jobsnow open` build logic | Deploy (and `server/README.md`) |
    | `./dev` script commands, `devenv/`, Node version, setup steps | Developer commands |
 
    Keep the README's style: short sentences, tables for reference, commands in code blocks, user-facing wording
@@ -72,3 +72,5 @@ behavior changes (step 2).
   proxy port, refresh interval, component Features rows) and the PostToolUse hook.
 - 2026-10-02: Development moved to the `./dev` script (offline devenv/, recordings, file email); `.env.dev` removed.
   check.mjs now verifies every `./dev` command is in Developer commands; step 2 table updated.
+- 2026-10-03: Deploys moved to GitHub Actions (staging on push, production on release) through server/ops;
+  step 2 table now lists those files for the Deploy section.

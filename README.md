@@ -13,8 +13,11 @@ local copy on this Mac that also includes the checks run on the Mac.
 - **No repeats:** a posting is never alerted twice.
 - **No Claude usage:** the scanner is plain Python and does not need the Claude app.
 
-> **Online version:** the jobs app runs on your own server at https://jobs.naruadesign.com, with the
-> same scanner, server-side checks at 7 AM / 7 PM and Gmail alerts. See [server/README.md](server/README.md).
+> **Online version:** the jobs app runs on your own server at https://jobs.naruadesign.com (production) and
+> https://staging.jobs.naruadesign.com (staging), with the same scanner, server-side checks at 7 AM / 1 PM / 7 PM
+> and Gmail alerts. Releases go through GitHub: see [server/README.md](server/README.md).
+> **Development** happens offline on the Mac with `./dev` (its own database, recorded checks, emails saved to
+> files): see [server/web/README.md](server/web/README.md#developer-commands).
 
 ---
 

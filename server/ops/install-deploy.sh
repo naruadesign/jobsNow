@@ -17,6 +17,7 @@ apt-get install -yq git >/dev/null
 echo "== Deploy scripts (root-owned; the deploy user cannot change them)"
 install -m 755 -o root -g root "$HERE/jobsnow-deploy" /usr/local/sbin/jobsnow-deploy
 install -m 755 -o root -g root "$HERE/jobsnow-deploy-ssh" /usr/local/sbin/jobsnow-deploy-ssh
+install -m 755 -o root -g root "$HERE/jobsnow-compose" /usr/local/sbin/jobsnow-compose
 
 echo "== deploy user (no password, no docker group)"
 # UID 1500: must differ from 1000, the app container user that owns the data folders

@@ -1,0 +1,13 @@
+#!/bin/bash
+# jobsnow-compose <staging|production> <docker compose arguments...>   (root, on the server)
+# Runs docker compose for one environment with its settings and data, e.g.:
+#   jobsnow-compose production logs -f app
+#   jobsnow-compose production exec app node src/cli.js status
+#   jobsnow-compose staging up -d          (after editing /srv/jobsnow/staging/.env)
+set -euo pipefail
+ENV="${1:-}"; shift || true
+[[ "$ENV" == staging || "$ENV" == production ]] || { echo "usage: jobsnow-compose <staging|production> <compose args>" >&2; exit 2; }
+DIR="/srv/jobsnow/$ENV"
+[ -d "$DIR/code/server" ] || { echo "$ENV has not been deployed yet" >&2; exit 1; }
+cd "$DIR/code/server"
+JOBSNOW_ENV_FILE="$DIR/.env" JOBSNOW_DATA="$DIR/data" exec docker compose --env-file "$DIR/.env" "$@"
