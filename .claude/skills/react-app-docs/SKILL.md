@@ -74,3 +74,5 @@ behavior changes (step 2).
   check.mjs now verifies every `./dev` command is in Developer commands; step 2 table updated.
 - 2026-10-03: Deploys moved to GitHub Actions (staging on push, production on release) through server/ops;
   step 2 table now lists those files for the Deploy section.
+- 2026-10-03: The check missed the theme toggle's storage key because it lives in a constant
+  (`const KEY = "jn-theme"`). check.mjs now also requires every `"jn-…"` string in src to be documented.

@@ -92,6 +92,10 @@ const code = srcFiles.filter((f) => /\.(tsx?|css)$/.test(f)).map(read).join("\n"
 for (const m of code.matchAll(/localStorage\.(?:get|set)Item\("([^"]+)"/g)) {
   if (!has(m[1])) miss(`localStorage key not documented: ${m[1]}`);
 }
+// Keys kept in constants (const KEY = "jn-theme") are found by the app's "jn-" prefix.
+for (const m of new Set([...code.matchAll(/["'`](jn-[a-z0-9-]+)["'`]/g)].map((x) => x[1]))) {
+  if (!has(m)) miss(`browser storage key not documented: ${m}`);
+}
 for (const m of read("vite.config.ts").matchAll(/localhost:(\d+)/g)) if (!has(`localhost:${m[1]}`)) miss(`dev proxy port not documented: ${m[1]}`);
 const refresh = code.match(/REFRESH_MS\s*=\s*([\d.]+)\s*\*\s*60e3/);
 if (refresh && !has(`every ${refresh[1]} minute`)) miss(`auto-refresh interval changed: code refreshes every ${refresh[1]} minutes`);

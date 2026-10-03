@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError, type Mark, type Session, type TrackerData } from "./api";
 import { scanTimesLabel } from "./format";
-import AdminBar from "./components/AdminBar";
 import HealthPanel from "./components/HealthPanel";
 import RunSection from "./components/RunSection";
 import StatsStrip from "./components/StatsStrip";
+import ThemeToggle from "./components/ThemeToggle";
 
 type View = "open" | "applied" | "all";
 const VIEWS: { id: View; label: string }[] = [
@@ -109,9 +109,12 @@ export default function App() {
         </p>
       ) : null}
       <header>
-        <h1>
-          jobs<span>Now</span>
-        </h1>
+        <div className="titlebar">
+          <h1>
+            jobs<span>Now</span>
+          </h1>
+          <ThemeToggle />
+        </div>
         <p className="sub">
           New US postings for Frontend, UI, UX, React, Node, Design Technologist and Creative Technologist roles. Sources:
           Fortune 500 top 100 career sites and job boards. Checked at {times} Central.
@@ -178,7 +181,6 @@ export default function App() {
       </main>
 
       <HealthPanel runs={runs} />
-      <AdminBar session={session} onSession={setSession} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ The jobsNow tracker runs on a server you rent and control, as two separate sites
 | | **Production** | **Staging** |
 |---|---|---|
 | Address | https://jobs.naruadesign.com | https://staging.jobs.naruadesign.com |
-| Who can open it | Anyone can view; marking Applied/Hide needs the admin password | Browser asks for a password first; hidden from search engines |
+| Who can open it | Anyone can view (the page has no sign-in screen, so Applied/Hide marks are read-only there) | Browser asks for a password first; hidden from search engines |
 | Data | The real database | A fresh copy of production, made on every staging deploy |
 | Checks | 7 AM, 1 PM and 7 PM Central (`SCAN_HOURS`), with catch-up after downtime | None |
 | Email | Gmail alert after every check | Saved to a file (`data/outbox/`), never sent |
@@ -63,7 +63,7 @@ monthly allowance for this project.
    user `jobsnow`, password from your Mac Keychain:
    ```bash
    security find-generic-password -s jobsNow-staging-site -w      # site password
-   security find-generic-password -s jobsNow-staging-admin -w     # admin sign-in on staging
+   security find-generic-password -s jobsNow-staging-admin -w     # staging admin password (API only; no sign-in screen)
    ```
 3. When staging looks right, release to **production**:
    ```bash
@@ -177,7 +177,7 @@ Your current server is already set up; these steps are for rebuilding it or movi
 | A GitHub deploy failed | Open the run in the **Actions** tab; the server's output is in the deploy step. `cat /srv/jobsnow/deploy.log` on the server. |
 | Site doesn't load / certificate error | `dig +short jobs.naruadesign.com` (or `staging.jobs…`) must print the server IP. Then `jobsnow-compose production logs caddy`. |
 | Staging shows 502 | Staging isn't running: `./server/deploy.sh staging`. |
-| "Admin sign-in is off" | `ADMIN_PASSWORD` is empty in that environment's `.env`. Set it, then `jobsnow-compose <env> up -d`. |
+| `POST /api/login` answers "Admin sign-in is off" | `ADMIN_PASSWORD` is empty in that environment's `.env`. Set it, then `jobsnow-compose <env> up -d`. (The website itself has no sign-in screen.) |
 | No emails | `jobsnow-compose production exec app node src/cli.js test-email`. The password must be the 16-letter Gmail app password. "Connection timeout" means the hosting company blocks email ports; ask them to open port 587. |
 | A company keeps failing | Look at `status`. Sites change their addresses; fix `agent/companies.json`, push and release. Some career sites also block requests from data centers; compare with `./jobsnow run --force --only "Company"` on the Mac. |
 | Server ran out of disk | `docker system prune -af` removes old build files (data is kept). |

@@ -9,6 +9,10 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./index.css";
 import App from "./App";
+import { applyTheme, savedTheme } from "./components/ThemeToggle";
+
+// index.html starts in light; switch to the saved theme before the first render.
+applyTheme(savedTheme());
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
