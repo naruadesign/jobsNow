@@ -29,6 +29,7 @@ plain CSS with design tokens.
 | Environment banner | `App.tsx`, `index.css` | On development and staging servers a banner says "Development" or "Staging: test copy, not the live jobsNow site". Production shows none. Comes from `env` in `/api/tracker`. |
 | Scan times | `App.tsx`, `format.ts` | "Checked at 7 AM, 1 PM and 7 PM Central" comes from the server's `SCAN_HOURS`. |
 | Auto-refresh | `App.tsx` | Reloads data every 5 minutes while the tab is visible, and when you return to the tab. |
+| Logo | `App.tsx`, `public/narua-logo.svg`, `index.css` | The Narua logo before the "jobsNow" title (40 px high, 32 px on phones). The SVG has its own white background and black border, so it looks the same in both themes. |
 | Theme toggle | `ThemeToggle.tsx`, `main.tsx`, `index.html`, `index.css` | Button next to the title switches between light and dark. **Light is the default** (`<html data-theme="light">` in `index.html`); the system dark-mode setting is not used. The choice is remembered in the browser (`localStorage` key `jn-theme`) and applied in `main.tsx` before the first render. |
 | Phone layout | `index.css` | Single column; cards stack below 560 px. |
 | Self-hosted fonts | `main.tsx` | Bricolage Grotesque, Instrument Sans, IBM Plex Mono are bundled from `@fontsource`; nothing loads from Google. |
@@ -70,6 +71,7 @@ Types (`Run`, `Posting`, `SourceHealth`, `Mark`, `TrackerData`, `AppEnv`, `Sessi
 server/web/
 ├── index.html              page shell; loads src/main.tsx
 ├── public/favicon.svg      copied as-is to dist/
+├── public/narua-logo.svg   Narua logo shown before the title (copied as-is)
 ├── src/
 │   ├── main.tsx            entry: fonts, global CSS, applies the saved theme, renders <App/>
 │   ├── App.tsx             data loading, refresh, view/search state, mark toggling, page layout

@@ -110,9 +110,12 @@ export default function App() {
       ) : null}
       <header>
         <div className="titlebar">
-          <h1>
-            jobs<span>Now</span>
-          </h1>
+          <div className="brand">
+            <img className="logo" src="/narua-logo.svg" alt="Narua" width="166" height="48" />
+            <h1>
+              jobs<span>Now</span>
+            </h1>
+          </div>
           <ThemeToggle />
         </div>
         <p className="sub">

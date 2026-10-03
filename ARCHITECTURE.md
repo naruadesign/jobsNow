@@ -125,6 +125,7 @@ log to `~/Library/Logs/jobsNow/jobsnow.log`.
 |---|---|
 | `index.html` | Page shell (title "Naura jobsNow Tracker", `data-theme="light"` so the page starts light); loads `src/main.tsx` |
 | `public/favicon.svg` | Icon, copied as-is |
+| `public/narua-logo.svg` | Narua logo shown before the "jobsNow" title, copied as-is |
 | `src/main.tsx` | Entry: imports the self-hosted fonts (`@fontsource…`) and `index.css`, applies the saved theme (`applyTheme(savedTheme())`), renders `<App/>` |
 | `src/App.tsx` | Root component: loads `/api/tracker` and `/api/session`, refreshes every 5 min and on tab focus, holds view (Open/Applied/All, saved in `localStorage` `jn-view`) and search state, toggles marks (optimistic, reverted on failure; only reachable for an admin session), renders the environment banner and all sections |
 | `src/api.ts` | Typed `fetch` wrapper (`call`), `ApiError`, types (`Run`, `Posting`, `SourceHealth`, `Mark`, `TrackerData`, `AppEnv`, `Session`) and `api.tracker/session/login/logout/setMark` |

@@ -64,6 +64,23 @@ header {
   justify-content: space-between;
   gap: 12px;
 }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.logo {
+  display: block;
+  height: 40px;
+  width: auto;
+  flex: none;
+}
+@media (max-width: 560px) {
+  .logo {
+    height: 32px;
+  }
+}
 .themetoggle {
   display: inline-flex;
   align-items: center;
