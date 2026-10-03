@@ -1,0 +1,93 @@
+#!/bin/bash
+# jobsnow-deploy <staging|production> <commit-sha>
+# Installed as /usr/local/sbin/jobsnow-deploy (root-owned) by server/ops/install-deploy.sh.
+# Fetches the commit from GitHub with the server's read-only key, checks it is allowed, and (re)starts that
+# environment. Production only accepts a commit on main that carries a v* release tag. Staging only accepts a commit
+# on main and always starts from a fresh copy of the production database.
+set -euo pipefail
+umask 022
+
+ENV="${1:-}"; SHA="${2:-}"
+[[ "$ENV" == staging || "$ENV" == production ]] || { echo "usage: jobsnow-deploy <staging|production> <commit-sha>" >&2; exit 2; }
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "commit must be a full 40-character SHA" >&2; exit 2; }
+
+BASE=/srv/jobsnow
+REPO="$BASE/repo.git"
+DIR="$BASE/$ENV"
+CODE="$DIR/code"
+REMOTE=git@github.com:naruadesign/jobsNow.git
+export GIT_SSH_COMMAND="ssh -i /root/.ssh/jobsnow_github_ro -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes"
+
+log() { echo "[$(date -u +%FT%TZ)] $ENV: $*" | tee -a "$BASE/deploy.log"; }
+
+exec 9>/run/jobsnow-deploy.lock
+flock -w 600 9 || { echo "another deploy is still running" >&2; exit 1; }
+
+[ -f "$DIR/.env" ] || { echo "$DIR/.env is missing" >&2; exit 1; }
+grep -q "^APP_ENV=$ENV$" "$DIR/.env" || { echo "$DIR/.env must contain APP_ENV=$ENV" >&2; exit 1; }
+
+# 1. Fetch and verify the commit.
+[ -d "$REPO" ] || git clone -q --mirror "$REMOTE" "$REPO"
+git -C "$REPO" remote update --prune >/dev/null
+git -C "$REPO" cat-file -e "$SHA^{commit}" 2>/dev/null || { echo "commit $SHA is not in the GitHub repository" >&2; exit 1; }
+git -C "$REPO" merge-base --is-ancestor "$SHA" refs/heads/main || { echo "commit $SHA is not on main" >&2; exit 1; }
+if [ "$ENV" = production ]; then
+  TAG="$(git -C "$REPO" tag --points-at "$SHA" | grep -E '^v[0-9]' | head -1 || true)"
+  [ -n "$TAG" ] || { echo "production needs a release tag (v...) on $SHA" >&2; exit 1; }
+fi
+log "deploying $SHA${TAG:+ ($TAG)}"
+
+# 2. Check out exactly that commit (code only; data and .env live next to it).
+if [ ! -e "$CODE/.git" ]; then
+  rm -rf "$CODE"
+  git -C "$REPO" worktree prune
+  git -C "$REPO" worktree add -q --force --detach "$CODE" "$SHA"
+else
+  git -C "$CODE" checkout -q --force --detach "$SHA"
+  git -C "$CODE" clean -q -fdx
+fi
+
+compose() {
+  (cd "$CODE/server" && JOBSNOW_ENV_FILE="$DIR/.env" JOBSNOW_DATA="$DIR/data" \
+    docker compose --env-file "$DIR/.env" "$@")
+}
+docker network inspect jobsnow-web >/dev/null 2>&1 || docker network create jobsnow-web >/dev/null
+mkdir -p "$DIR/data" && chown 1000:1000 "$DIR/data"
+
+# 3. Staging: start from a fresh copy of the production database.
+if [ "$ENV" = staging ]; then
+  PROD_APP="$(docker ps -q --filter label=com.docker.compose.service=app --filter "label=com.docker.compose.project=$(grep '^COMPOSE_PROJECT_NAME=' "$BASE/production/.env" | cut -d= -f2)")"
+  if [ -n "$PROD_APP" ]; then
+    docker exec "$PROD_APP" node --disable-warning=ExperimentalWarning -e '
+      const { DatabaseSync } = require("node:sqlite");
+      require("fs").rmSync("/data/.staging-copy.db", { force: true });
+      new DatabaseSync("/data/jobsnow.db", { readOnly: true }).prepare("VACUUM INTO ?").run("/data/.staging-copy.db");'
+    compose stop app >/dev/null 2>&1 || true
+    rm -f "$DIR/data/jobsnow.db" "$DIR/data/jobsnow.db-wal" "$DIR/data/jobsnow.db-shm"
+    mv "$BASE/production/data/.staging-copy.db" "$DIR/data/jobsnow.db"
+    chown 1000:1000 "$DIR/data/jobsnow.db"
+    log "copied the production database"
+  else
+    log "production is not running; keeping staging's current data"
+  fi
+fi
+
+# 4. Build and start, then wait for the health check.
+compose up -d --build --remove-orphans
+if [ "$ENV" = production ]; then
+  compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1 || true
+fi
+APP="$(compose ps -q app)"
+for _ in $(seq 1 45); do
+  STATUS="$(docker inspect -f '{{.State.Health.Status}}' "$APP" 2>/dev/null || echo unknown)"
+  [ "$STATUS" = healthy ] && break
+  sleep 2
+done
+docker image prune -f >/dev/null
+if [ "$STATUS" != healthy ]; then
+  log "FAILED: app is $STATUS after 90 s"
+  compose logs --tail 40 app
+  exit 1
+fi
+echo "$SHA${TAG:+ $TAG} $(date -u +%FT%TZ)" > "$DIR/DEPLOYED"
+log "live: $SHA${TAG:+ ($TAG)}"

@@ -1,0 +1,11 @@
+#!/bin/bash
+# Forced command for the deploy user's SSH keys (installed as /usr/local/sbin/jobsnow-deploy-ssh).
+# authorized_keys pins the environment per key:
+#   restrict,command="/usr/local/sbin/jobsnow-deploy-ssh staging" ssh-ed25519 AAAA... github-actions-staging
+# The client can only send a commit SHA (its "command"); anything else is refused.
+set -euo pipefail
+ENV="${1:-}"
+SHA="${SSH_ORIGINAL_COMMAND:-}"
+[[ "$ENV" == staging || "$ENV" == production ]] || { echo "key is not bound to an environment" >&2; exit 2; }
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "send only the 40-character commit SHA to deploy" >&2; exit 2; }
+exec sudo -n /usr/local/sbin/jobsnow-deploy "$ENV" "$SHA"

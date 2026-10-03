@@ -1,0 +1,104 @@
+# Checks every push and pull request. Then:
+#   push to main            -> deploy to staging    (https://staging.jobs.naruadesign.com)
+#   GitHub release v*.*.*   -> deploy to production (https://jobs.naruadesign.com), after approval
+# Deploys use restricted SSH keys (environment secrets) that can only run
+# `jobsnow-deploy <env> <commit>` on the server; the server fetches the commit from GitHub itself.
+name: CI and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/*/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install packages
+        run: |
+          (cd server/api && npm ci)
+          (cd server/web && npm ci)
+
+      - name: Type-check and build the React app
+        run: cd server/web && npm run build
+
+      - name: Syntax checks (API, scanner, scripts)
+        run: |
+          for f in server/api/src/*.js; do node --check "$f"; done
+          python -m py_compile agent/*.py
+          for f in dev install.sh uninstall.sh server/deploy.sh server/setup-server.sh server/ops/*; do bash -n "$f"; done
+
+      - name: React app docs match the code
+        run: node .claude/skills/react-app-docs/check.mjs
+
+      - name: Offline check against the recorded responses
+        run: |
+          DATA_DIR="$RUNNER_TEMP/data" APP_ENV=development SCAN_MODE=replay EMAIL_ENABLED=true EMAIL_TRANSPORT=file \
+            SCANNER_DIR="$PWD/agent" FIXTURES_DIR="$PWD/devenv/fixtures" PYTHON=python \
+            node --disable-warning=ExperimentalWarning server/api/src/cli.js scan | tee scan.txt
+          grep -Eq "[1-9][0-9]*/[0-9]+ sources answered" scan.txt
+          ls "$RUNNER_TEMP/data/outbox/"*.eml
+
+      - name: Production guard refuses development settings
+        run: |
+          cd server/api
+          if APP_ENV=production SCAN_MODE=replay node -e 'import("./src/config.js")' 2>/dev/null; then
+            echo "production accepted SCAN_MODE=replay"; exit 1
+          fi
+
+  deploy-staging:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging.jobs.naruadesign.com
+    concurrency: deploy-staging
+    steps:
+      - name: Deploy ${{ github.sha }}
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          install -m 600 /dev/null ~/deploy_key && printf '%s\n' "$KEY" > ~/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/known_hosts
+          ssh -i ~/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=~/known_hosts -o StrictHostKeyChecking=yes \
+            "deploy@$HOST" "$GITHUB_SHA"
+
+  deploy-production:
+    needs: check
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://jobs.naruadesign.com
+    concurrency: deploy-production
+    steps:
+      - name: Deploy ${{ github.event.release.tag_name }} (${{ github.sha }})
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          install -m 600 /dev/null ~/deploy_key && printf '%s\n' "$KEY" > ~/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/known_hosts
+          ssh -i ~/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=~/known_hosts -o StrictHostKeyChecking=yes \
+            "deploy@$HOST" "$GITHUB_SHA"

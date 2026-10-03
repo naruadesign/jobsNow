@@ -1,0 +1,24 @@
+# Shared web server for both sites. Runs only in the production project (COMPOSE_PROFILES=proxy).
+# Apps are reached over the "jobsnow-web" network by their aliases: production-app, staging-app.
+
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy production-app:3000
+}
+
+{$STAGING_DOMAIN} {
+	basic_auth {
+		{$STAGING_USER} {$STAGING_PASSWORD_HASH}
+	}
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	reverse_proxy staging-app:3000
+}

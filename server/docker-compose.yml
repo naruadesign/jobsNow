@@ -1,38 +1,50 @@
-# Runs on your server:  cd ~/jobsnow/server && docker compose up -d --build
-# Settings come from server/.env (copy .env.example; never upload a real .env anywhere public).
+# One file for both server environments; each has its own settings file and data folder:
+#   /srv/jobsnow/<env>/.env   (APP_ENV, COMPOSE_PROJECT_NAME, secrets)   /srv/jobsnow/<env>/data
+# Deploys run through /usr/local/sbin/jobsnow-deploy (see server/ops/). The production project also runs Caddy
+# (COMPOSE_PROFILES=proxy), which serves both sites.
 services:
   app:
     build:
       context: ..
       dockerfile: server/Dockerfile
-    image: jobsnow-app
+    image: jobsnow-app:${APP_ENV:-production}
     restart: unless-stopped
-    env_file: .env
+    env_file: ${JOBSNOW_ENV_FILE:-.env}
     volumes:
-      - ./data:/data                # server/data: database + daily backups (same folder layout as on the Mac)
-    expose:
-      - "3000"
+      - ${JOBSNOW_DATA:-./data}:/data   # database + daily backups
+    networks:
+      web:
+        aliases: ["${APP_ENV:-production}-app"]
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "5" }
 
-  caddy:                            # web server: HTTPS certificates (Let's Encrypt) are automatic
+  caddy:                                # web server: HTTPS certificates (Let's Encrypt) are automatic
+    profiles: ["proxy"]
     image: caddy:2
     restart: unless-stopped
-    depends_on: [app]
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
     environment:
-      DOMAIN: ${DOMAIN:?Set DOMAIN in server/.env}
+      DOMAIN: ${DOMAIN:?Set DOMAIN in the .env file}
+      STAGING_DOMAIN: ${STAGING_DOMAIN:?Set STAGING_DOMAIN in the production .env file}
+      STAGING_USER: ${STAGING_USER:-jobsnow}
+      STAGING_PASSWORD_HASH: ${STAGING_PASSWORD_HASH:?Set STAGING_PASSWORD_HASH in the production .env file}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy:/etc/caddy:ro           # a folder, so a new Caddyfile from a deploy is seen on reload
       - caddy-data:/data
       - caddy-config:/config
+    networks: [web]
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "5" }
+
+networks:
+  web:
+    name: jobsnow-web
+    external: true
 
 volumes:
   caddy-data:
