@@ -9,8 +9,7 @@ server/.deploy-target
 # Data: real databases, backups, downloaded copies
 data/
 server/data/
-dev/data/
-dev/outbox/
+devenv/data/
 *.db
 *.db-shm
 *.db-wal

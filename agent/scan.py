@@ -8,13 +8,31 @@ Standard library only. Usage:
 seen.json : JSON list of posting keys already alerted (optional).
 results.json : {"run_at", "window_start", "new": [...], "health": [...]}
 """
-import argparse, concurrent.futures as cf, datetime as dt, html, json, re, sys, time
+import argparse, concurrent.futures as cf, datetime as dt, hashlib, html, json, os, re, sys, time
+from pathlib import Path
 import ssl, urllib.parse, urllib.request, urllib.error
 try:
     import certifi  # optional; fixes python.org builds on macOS without installed certificates
     SSL_CTX = ssl.create_default_context(cafile=certifi.where())
 except Exception:
     SSL_CTX = ssl.create_default_context()
+
+# JOBSNOW_HTTP_MODE: live (default) | record (live, and save every response) | replay (answer only from saved
+# responses; offline). Saved responses live in $JOBSNOW_FIXTURES (default: <repo>/devenv/fixtures). Used by ./dev.
+HTTP_MODE = os.environ.get("JOBSNOW_HTTP_MODE", "live")
+FIXTURES = Path(os.environ.get("JOBSNOW_FIXTURES") or Path(__file__).resolve().parent.parent / "devenv" / "fixtures")
+
+
+def _fixture(url, body):
+    key = hashlib.sha256(f"{'POST' if body else 'GET'} {url}\n".encode() + (body or b"")).hexdigest()
+    return FIXTURES / "http" / key[:2] / f"{key}.json"
+
+
+def _save_fixture(url, body, **rec):
+    f = _fixture(url, body)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({"url": url, "body": body.decode() if body else None, **rec}))
+
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 TIMEOUT = 25
@@ -78,17 +96,30 @@ def http(url, data=None, headers=None, method=None):
     if data is not None:
         body = json.dumps(data).encode()
         h.setdefault("Content-Type", "application/json")
+    if HTTP_MODE == "replay":
+        f = _fixture(url, body)
+        if not f.exists():
+            raise urllib.error.URLError(f"no recorded response for {url} (run ./dev record)")
+        rec = json.loads(f.read_text())
+        if "status" in rec:
+            raise urllib.error.HTTPError(url, rec["status"], "recorded error", None, None)
+        return rec["response"]
     req = urllib.request.Request(url, data=body, headers=h, method=method)
     last = None
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT, context=SSL_CTX) as r:
                 raw = r.read()
-                return json.loads(raw.decode("utf-8", "replace"))
+                data = json.loads(raw.decode("utf-8", "replace"))
+                if HTTP_MODE == "record":
+                    _save_fixture(url, body, response=data)
+                return data
         except urllib.error.HTTPError as e:
             last = e
             if e.code in (429, 500, 502, 503, 504):
                 time.sleep(2 * (attempt + 1)); continue
+            if HTTP_MODE == "record":
+                _save_fixture(url, body, status=e.code)
             raise
         except Exception as e:  # timeouts, DNS, proxy refusals
             last = e
@@ -347,9 +378,9 @@ def run_one(label, fn, arg):
         return label, [], {"source": label, "ok": False, "error": msg, "secs": round(time.time() - t0, 1)}
 
 
-def scan(cfg, seen=(), only=None, workers=12, start=None):
+def scan(cfg, seen=(), only=None, workers=12, start=None, now=None):
     """Run every source. Returns (new_postings, health, window_start_iso, run_at_iso)."""
-    set_window(start)
+    set_window(start, now)
     seen = set(seen)
     tasks = [(c["name"], ATS[c["ats"]], c) for c in cfg["companies"] if c.get("enabled", True)]
     tasks += [(n, f, None) for n, f in BOARDS]
@@ -383,8 +414,22 @@ def main():
     a = ap.parse_args()
     cfg = json.load(open(a.companies))
     seen = json.load(open(a.seen)) if a.seen else []
-    start = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=a.hours)
-    new, health, ws, ra = scan(cfg, seen, a.only.split(",") if a.only else None, a.workers, start)
+    real_now = dt.datetime.now(dt.timezone.utc)
+    start = real_now - dt.timedelta(hours=a.hours)
+    meta_file = FIXTURES / "meta.json"
+    if HTTP_MODE == "replay":
+        # Filter dates as of the recording, so replays find the same postings whenever they run.
+        meta = json.loads(meta_file.read_text())
+        rec_now = dt.datetime.fromisoformat(meta["recorded_at"])
+        new, health, _, _ = scan(cfg, seen, a.only.split(",") if a.only else None, a.workers,
+                                 start=rec_now - dt.timedelta(hours=meta["hours"]), now=rec_now)
+        ws, ra = (real_now - dt.timedelta(hours=meta["hours"])).isoformat(), real_now.isoformat()
+    else:
+        new, health, ws, ra = scan(cfg, seen, a.only.split(",") if a.only else None, a.workers, start)
+        if HTTP_MODE == "record":
+            meta_file.parent.mkdir(parents=True, exist_ok=True)
+            meta_file.write_text(json.dumps({"recorded_at": ra, "hours": a.hours, "sources": len(health),
+                                             "answered": sum(h["ok"] for h in health)}, indent=1))
     json.dump({"run_at": ra, "window_start": ws, "new": new, "health": health}, open(a.out, "w"), indent=1)
     bad = [h for h in health if not h["ok"]]
     print(f"{len(new)} new postings | {len(health) - len(bad)}/{len(health)} sources OK | wrote {a.out}")

@@ -1,0 +1,24 @@
+# ./dev docker: the production image, run locally with development settings and the dev database.
+# http://localhost:8080. Nothing here talks to your server; checks use the recorded responses.
+name: jobsnow-dev
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: jobsnow-app:dev
+    environment:
+      APP_ENV: development
+      SCAN_MODE: replay
+      FIXTURES_DIR: /fixtures
+      SCHEDULER: "false"
+      EMAIL_ENABLED: "true"
+      EMAIL_TRANSPORT: file
+      ADMIN_PASSWORD: dev-password
+      SESSION_SECRET: dev-only-secret
+      COOKIE_SECURE: "false"
+    volumes:
+      - ./data:/data              # devenv/data: the dev database (and outbox/)
+      - ./fixtures:/fixtures:ro   # recorded job-site responses
+    ports:
+      - "8080:3000"

@@ -27,6 +27,7 @@ plain CSS with design tokens.
 | Applied / Hide marks | `JobCard.tsx`, `App.tsx` | Admin only. Click again to undo. Saved on the server immediately (optimistic update; reverted with a message if saving fails). Visitors see marks as read-only chips. |
 | Admin sign-in | `AdminBar.tsx` | "Admin sign in" link at the bottom. Password is checked by the server, which sets a 30-day HttpOnly cookie. Hidden when the server has no admin password (e.g. the read-only local copy). |
 | Source health | `HealthPanel.tsx` | Collapsible list of every source from the last check: green answered, red failed (hover for the error). |
+| Environment banner | `App.tsx`, `index.css` | On development and staging servers a banner says "Development" or "Staging: test copy, not the live jobsNow site". Production shows none. Comes from `env` in `/api/tracker`. |
 | Scan times | `App.tsx`, `format.ts` | "Checked at 7 AM, 1 PM and 7 PM Central" comes from the server's `SCAN_HOURS`. |
 | Auto-refresh | `App.tsx` | Reloads data every 5 minutes while the tab is visible, and when you return to the tab. |
 | Light and dark theme | `index.css` | Follows the system setting (`prefers-color-scheme`). |
@@ -53,13 +54,13 @@ don't add CDN scripts, fonts or images. Put assets in the bundle or `public/`.
 
 | Call | Method + path | Who |
 |---|---|---|
-| `api.tracker()` | `GET /api/tracker` → `{ generated_at, scan_hours, runs, marks }` | everyone |
+| `api.tracker()` | `GET /api/tracker` → `{ generated_at, env, scan_hours, runs, marks }` | everyone |
 | `api.session()` | `GET /api/session` → `{ admin, loginEnabled }` | everyone |
 | `api.login(password)` | `POST /api/login` | everyone |
 | `api.logout()` | `POST /api/logout` | admin |
 | `api.setMark(key, status)` | `PUT /api/marks/:key` with `{ status: "applied" \| "hidden" \| null }` | admin |
 
-Types (`Run`, `Posting`, `SourceHealth`, `Mark`, `TrackerData`, `Session`) are in `src/api.ts` and match what
+Types (`Run`, `Posting`, `SourceHealth`, `Mark`, `TrackerData`, `AppEnv`, `Session`) are in `src/api.ts` and match what
 `server/api/src/db.js → listRuns()` returns.
 
 ---
@@ -91,38 +92,35 @@ server/web/
 
 ## Developer commands
 
-Requires Node.js 22.13 or newer (`brew install node`). Run commands from `server/web/` unless noted.
-
-### First-time setup
-```bash
-cd server/web && npm install
-cd ../api && npm install && cp .env.dev.example .env.dev
-```
-`.env.dev` runs the API without the scheduler or email, with admin password `dev-password`, and its database in
-`server/data/` (the Mac's database, so you see real data).
-
-### Run in development (hot reload)
-Two terminals:
-```bash
-cd server/api && npm run dev     # API on http://localhost:3000
-cd server/web && npm run dev     # app on http://localhost:5173 (calls to /api go to :3000)
-```
-Both servers can run next to the local copy (port 4310). Marks you make in development are saved to the Mac's
-database and replaced by the online marks the next time `./jobsnow open` runs.
-
-### Scripts
+Requires Node.js 22.13 or newer (`brew install node`). Development is fully offline and separate from your real
+data: it uses its own database (`devenv/data/`), recorded job-site responses (`devenv/fixtures/`) and saves emails
+as files. It never contacts your server. Run `./dev` from the jobsNow folder:
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Vite dev server on http://localhost:5173 with hot reload; proxies `/api` to http://localhost:3000 |
+| `./dev setup` | Install packages (first time) |
+| `./dev snapshot` | Copy your Mac database (`server/data/jobsnow.db`) into `devenv/data/` |
+| `./dev start` | API on http://localhost:3000 + this app on http://localhost:5173, both with hot reload. Admin password `dev-password` |
+| `./dev api` / `./dev web` | Start only one of them |
+| `./dev scan` | Run a check against the recorded responses (offline); `--only "Amazon,Remotive"` limits sources |
+| `./dev status` | Last check and the environment's settings |
+| `./dev backup` | Save a copy of the dev database in `devenv/data/backups/` |
+| `./dev test-email` / `./dev outbox` | Save a test email / open the saved emails (`devenv/data/outbox/`) |
+| `./dev record` | Refresh the recordings from the real job sites (the only command that goes online) |
+| `./dev docker` | Run the production containers locally on http://localhost:8080 with the dev data (needs Docker Desktop) |
+| `./dev reset` | Delete the dev database and outbox |
+
+The page shows a **Development** banner so it can't be mistaken for the live site. Your personal Mac copy
+(`./jobsnow open`, port 4310) keeps running separately and is never touched.
+
+### Scripts (`server/web`)
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite dev server on http://localhost:5173 with hot reload; proxies `/api` to http://localhost:3000 (`./dev web` runs this) |
 | `npm run build` | Type-checks (`tsc -b`) then builds to `dist/` |
 | `npm run preview` | Serves the built `dist/` on http://localhost:4173 (also proxies `/api` to :3000) |
 | `npx tsc -b` | Type-check only |
-
-### Add test data
-```bash
-cd server/api && npm run cli -- scan --only "Amazon,Remotive"   # a real check into the local database
-```
 
 ---
 

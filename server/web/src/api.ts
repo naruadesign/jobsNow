@@ -31,8 +31,12 @@ export interface Run {
   postings: Posting[];
 }
 
+export type AppEnv = "production" | "staging" | "development";
+
 export interface TrackerData {
   generated_at: string;
+  /** which server answered; anything but production shows a banner */
+  env?: AppEnv;
   scan_hours: number[];
   runs: Run[];
   marks: Record<string, Mark>;

@@ -22,7 +22,11 @@ async function scanOnce(startDate, only) {
     const args = [path.join(config.scannerDir, "scan.py"), "--companies", path.join(config.scannerDir, "companies.json"),
       "--seen", seenFile, "--out", outFile, "--hours", hours.toFixed(3)];
     if (only) args.push("--only", only);
-    await run(config.python, args, { timeout: 20 * 60e3, maxBuffer: 10 * 1024 * 1024 });
+    // SCAN_MODE=replay: scan.py answers every request from recorded responses (offline, see devenv/fixtures)
+    const env = config.scanMode === "replay"
+      ? { ...process.env, JOBSNOW_HTTP_MODE: "replay", JOBSNOW_FIXTURES: config.fixturesDir }
+      : process.env;
+    await run(config.python, args, { timeout: 20 * 60e3, maxBuffer: 10 * 1024 * 1024, env });
     return JSON.parse(fs.readFileSync(outFile, "utf8"));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -46,7 +50,7 @@ export async function runScan({ only = null, retryDelayMs = 120_000 } = {}) {
     const t0 = Date.now();
     let res = await scanOnce(new Date(start), only);
     let ok = res.health.filter((h) => h.ok).length;
-    if (!ok) { // everything failed — usually a network blip; retry once
+    if (!ok && config.scanMode === "live") { // everything failed — usually a network blip; retry once
       log("every source failed; retrying in 2 minutes");
       await sleep(retryDelayMs);
       res = await scanOnce(new Date(start), only);
@@ -68,8 +72,8 @@ export async function runScan({ only = null, retryDelayMs = 120_000 } = {}) {
     }
     if (config.email.enabled) {
       try {
-        await sendRunAlert(runRec);
-        log("email sent");
+        const saved = await sendRunAlert(runRec);
+        log(saved ? `email saved: ${saved}` : "email sent");
       } catch (e) {
         log(`email failed: ${e.message}`);
       }

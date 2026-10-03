@@ -195,12 +195,8 @@ The URL and port are `online_url` and `local_port` in `config.json`.
 
 ---
 
-## Working on the code (optional)
+## Working on the code
 
-To run it on your Mac with hot reload:
-```bash
-cd server/api && cp .env.dev.example .env.dev && npm install && npm run dev     # API on :3000
-cd server/web && npm install && npm run dev                                     # site on http://localhost:5173
-```
-Run a test check into the local database: `cd server/api && npm run cli -- scan --only "Amazon,Remotive"`.
-The local admin password is `dev-password` (from `.env.dev`).
+Development runs entirely on your Mac with its own database, recorded job-site responses and emails saved to
+files; it never contacts this server. From the jobsNow folder: `./dev setup`, `./dev snapshot`, `./dev start`.
+All commands are in [server/web/README.md → Developer commands](web/README.md#developer-commands).

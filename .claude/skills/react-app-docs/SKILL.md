@@ -1,6 +1,6 @@
 ---
 name: react-app-docs
-description: Keeps server/web/README.md (the jobsNow React app's features, structure, API calls, developer and deploy commands) in sync with the code. Use after ANY change under server/web/ (components, styles, api.ts, format.ts, package.json scripts or dependencies, vite/tsconfig, index.html, public/), after changing the API endpoints, data shape or deploy flow the app depends on (server/api/src/app.js, db.js, server/Dockerfile, server/deploy.sh, ./jobsnow open), when a hook reports "server/web/README.md is out of date", or when asked to document or check the React app's docs.
+description: Keeps server/web/README.md (the jobsNow React app's features, structure, API calls, developer and deploy commands) in sync with the code. Use after ANY change under server/web/ or to the ./dev script (components, styles, api.ts, format.ts, package.json scripts or dependencies, vite/tsconfig, index.html, public/), after changing the API endpoints, data shape or deploy flow the app depends on (server/api/src/app.js, db.js, server/Dockerfile, server/deploy.sh, ./jobsnow open), when a hook reports "server/web/README.md is out of date", or when asked to document or check the React app's docs.
 ---
 
 # React app docs (server/web/README.md)
@@ -31,7 +31,7 @@ change** as the code, then verify with the check script. Paths below are relativ
    | Styles, tokens, themes, breakpoints in `index.css` | Features (theme/phone rows), Conventions |
    | Fonts, CSP, external assets | Features (Self-hosted fonts), How it fits together |
    | Deploy flow: `server/Dockerfile`, `server/deploy.sh`, `./jobsnow open` build logic | Deploy |
-   | Node version, setup steps, `.env.dev` | Developer commands |
+   | `./dev` script commands, `devenv/`, Node version, setup steps | Developer commands |
 
    Keep the README's style: short sentences, tables for reference, commands in code blocks, user-facing wording
    in the Features table. Don't describe things that aren't in the code.
@@ -70,3 +70,5 @@ behavior changes (step 2).
 
 - 2026-10-02: Skill created with check.mjs (files, scripts, dependencies, API methods/paths/types, storage keys,
   proxy port, refresh interval, component Features rows) and the PostToolUse hook.
+- 2026-10-02: Development moved to the `./dev` script (offline devenv/, recordings, file email); `.env.dev` removed.
+  check.mjs now verifies every `./dev` command is in Developer commands; step 2 table updated.

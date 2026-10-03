@@ -54,9 +54,18 @@ for (const [name, cmd] of Object.entries(pkg.scripts || {})) {
   if (!has(`npm run ${name}`)) miss(`npm script not documented: npm run ${name} → ${cmd}`, "add it to Scripts");
 }
 for (const m of readme.matchAll(/npm run ([\w:-]+)/g)) {
-  // scripts of the API package are documented here too (npm run cli, npm run dev in server/api)
+  // scripts of the API package may be documented here too
   const apiPkg = JSON.parse(fs.readFileSync(path.resolve(WEB, "../api/package.json"), "utf8"));
   if (!(m[1] in (pkg.scripts || {})) && !(m[1] in (apiPkg.scripts || {}))) miss(`README mentions a script that doesn't exist: npm run ${m[1]}`);
+}
+
+// 3b. Every ./dev command (case labels in the jobsNow/dev script) is documented.
+const devScript = path.resolve(WEB, "../../dev");
+if (fs.existsSync(devScript)) {
+  const body = fs.readFileSync(devScript, "utf8");
+  for (const m of body.matchAll(/^\s{2}([a-z][\w-]*(?:\|[a-z][\w-]*)*)\)/gm)) {
+    for (const c of m[1].split("|")) if (c !== "help" && !has(`./dev ${c}`)) miss(`./dev command not documented: ./dev ${c}`, "add it to Developer commands");
+  }
 }
 
 // 4. Dependencies (by full name, short name, or short name with spaces: "bricolage-grotesque" → "Bricolage Grotesque").

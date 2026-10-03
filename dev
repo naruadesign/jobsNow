@@ -1,0 +1,110 @@
+#!/bin/bash
+# jobsNow local development, fully offline and separate from everything real:
+#   database   devenv/data/jobsnow.db (a snapshot of your Mac database; never the Mac's or the server's own)
+#   checks     devenv/fixtures/      (recorded job-site responses; no network)
+#   email      devenv/data/outbox/   (saved as .eml + .html; nothing is sent)
+# Nothing here contacts your server. Only `./dev record` contacts the real job sites.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+DEV="$ROOT/devenv"
+NODE="$(command -v node || echo /opt/homebrew/bin/node)"
+PY="$( [ -x /opt/homebrew/bin/python3 ] && echo /opt/homebrew/bin/python3 || command -v python3)"
+
+export APP_ENV=development
+export DATA_DIR="$DEV/data" FIXTURES_DIR="$DEV/fixtures" SCANNER_DIR="$ROOT/agent"
+export PORT="${DEV_API_PORT:-3000}" SCHEDULER=false SCAN_MODE=replay
+export EMAIL_ENABLED=true EMAIL_TRANSPORT=file
+export ADMIN_PASSWORD=dev-password SESSION_SECRET=dev-only-secret COOKIE_SECURE=false
+export PYTHON="$PY" NODE_OPTIONS=--disable-warning=ExperimentalWarning
+export PATH="$(dirname "$NODE"):$PATH"
+
+say() { printf "\033[1m%s\033[0m\n" "$*"; }
+need_setup() { [ -d "$ROOT/server/api/node_modules" ] && [ -d "$ROOT/server/web/node_modules" ] || { echo "Run ./dev setup first." >&2; exit 1; }; }
+need_db() { [ -f "$DATA_DIR/jobsnow.db" ] || { echo "No dev database yet. Run ./dev snapshot first." >&2; exit 1; }; }
+
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  setup)
+    say "Installing packages"
+    (cd "$ROOT/server/api" && npm ci)
+    (cd "$ROOT/server/web" && npm ci)
+    mkdir -p "$DATA_DIR"
+    say "Done. Next: ./dev snapshot, then ./dev start"
+    ;;
+
+  snapshot)
+    SRC="${1:-$ROOT/server/data/jobsnow.db}"
+    [ -f "$SRC" ] || { echo "No database at $SRC (your Mac database is created by ./jobsnow run or ./jobsnow open)." >&2; exit 1; }
+    mkdir -p "$DATA_DIR"
+    TMP="$DATA_DIR/.snapshot.db"; rm -f "$TMP"
+    "$NODE" -e '
+      const { DatabaseSync } = require("node:sqlite");
+      new DatabaseSync(process.argv[1], { readOnly: true }).prepare("VACUUM INTO ?").run(process.argv[2]);' "$SRC" "$TMP"
+    rm -f "$DATA_DIR/jobsnow.db" "$DATA_DIR/jobsnow.db-wal" "$DATA_DIR/jobsnow.db-shm"
+    mv "$TMP" "$DATA_DIR/jobsnow.db"
+    say "Dev database replaced with a copy of $SRC"
+    echo "(If ./dev start is running, restart it.)"
+    ;;
+
+  start)
+    need_setup; need_db
+    say "API  http://localhost:$PORT   (admin password: dev-password)"
+    say "App  http://localhost:5173    Ctrl+C stops both"
+    (cd "$ROOT/server/api" && exec "$NODE" --watch src/index.js) & API=$!
+    (cd "$ROOT/server/web" && exec npx vite --port 5173 --strictPort) & WEB=$!
+    trap 'kill $API $WEB 2>/dev/null' INT TERM EXIT
+    wait
+    ;;
+
+  api)  need_setup; need_db; cd "$ROOT/server/api" && exec "$NODE" --watch src/index.js ;;
+  web)  need_setup; cd "$ROOT/server/web" && exec npx vite --port 5173 --strictPort ;;
+
+  scan)
+    need_setup; need_db
+    [ -f "$FIXTURES_DIR/meta.json" ] || { echo "No recordings yet. Run ./dev record once (needs internet)." >&2; exit 1; }
+    cd "$ROOT/server/api" && exec "$NODE" src/cli.js scan "$@"
+    ;;
+
+  status|test-email|backup)
+    need_setup; need_db; cd "$ROOT/server/api" && exec "$NODE" src/cli.js "$cmd" "$@" ;;
+
+  record)
+    say "Recording responses from the REAL job sites into devenv/fixtures (takes a few minutes; your server is not contacted)"
+    rm -rf "$FIXTURES_DIR/http"
+    OUT="$(mktemp -t jobsnow-record)"
+    JOBSNOW_HTTP_MODE=record JOBSNOW_FIXTURES="$FIXTURES_DIR" \
+      "$PY" "$ROOT/agent/scan.py" --companies "$ROOT/agent/companies.json" --out "$OUT" --hours 24
+    rm -f "$OUT"
+    say "Saved $(find "$FIXTURES_DIR/http" -name '*.json' | wc -l | tr -d ' ') responses. Commit devenv/fixtures to share them."
+    ;;
+
+  docker)
+    command -v docker >/dev/null || { echo "Docker Desktop is not installed (brew install --cask docker-desktop)." >&2; exit 1; }
+    need_db
+    say "Production containers with dev data on http://localhost:8080 (admin password: dev-password). Ctrl+C stops."
+    exec docker compose -f "$DEV/docker-compose.yml" up --build "$@"
+    ;;
+
+  outbox) mkdir -p "$DATA_DIR/outbox"; open "$DATA_DIR/outbox" ;;
+
+  reset)
+    rm -rf "$DATA_DIR"; say "Dev database and outbox deleted. Run ./dev snapshot to start again." ;;
+
+  help|*)
+    cat <<'HELP'
+jobsNow local development (offline; never touches your server or your Mac's real data)
+
+  ./dev setup        install packages (first time)
+  ./dev snapshot     copy your Mac database (server/data/jobsnow.db) into devenv/data
+  ./dev start        API on :3000 + React app on http://localhost:5173 (hot reload)
+  ./dev api | web    start only one of them
+  ./dev scan [--only "Amazon,Remotive"]   run a check against recorded responses
+  ./dev status       last check, environment settings
+  ./dev test-email   save a test email to devenv/data/outbox
+  ./dev outbox       open the saved emails
+  ./dev record       refresh recordings from the REAL job sites (only command that goes online)
+  ./dev docker       run the production containers locally on http://localhost:8080
+  ./dev reset        delete the dev database and outbox
+HELP
+    ;;
+esac

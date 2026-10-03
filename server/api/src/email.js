@@ -1,4 +1,6 @@
 // Gmail alerts, same content as the Mac tool's emails (agent/jobsnow.py → alert()).
+import fs from "node:fs";
+import path from "node:path";
 import nodemailer from "nodemailer";
 import { config } from "./config.js";
 
@@ -9,8 +11,21 @@ export const windowLabel = (startIso, endIso) => `${fmt.format(new Date(startIso
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+/** EMAIL_TRANSPORT=file: save the alert in $DATA_DIR/outbox instead of sending it. Returns the .eml path. */
+async function saveEmail(subject, text, html) {
+  const dir = path.join(config.dataDir, "outbox");
+  fs.mkdirSync(dir, { recursive: true });
+  const t = nodemailer.createTransport({ streamTransport: true, buffer: true, newline: "unix" });
+  const info = await t.sendMail({ from: config.email.user || "jobsnow@localhost", to: config.email.to || "you@localhost", subject, text, html });
+  const base = path.join(dir, `${new Date().toISOString().replace(/[:.]/g, "-")}-${subject.replace(/[^\w-]+/g, "_").slice(0, 60)}`);
+  fs.writeFileSync(`${base}.eml`, info.message);
+  fs.writeFileSync(`${base}.html`, html);
+  return `${base}.eml`;
+}
+
 export async function sendEmail(subject, text, html) {
   const e = config.email;
+  if (e.transport === "file") return saveEmail(subject, text, html);
   if (!e.user || !e.appPassword) throw new Error("Set GMAIL_USER and GMAIL_APP_PASSWORD in .env");
   if (!/^[a-z]{16}$/i.test(e.appPassword)) {
     throw new Error("GMAIL_APP_PASSWORD must be a 16-letter Gmail app password, not your normal Google password");
@@ -43,5 +58,5 @@ export async function sendRunAlert(run) {
     (failed.length ? `<p style="color:#666">Sources not reachable this run: ${esc(failed.join(", "))}</p>` : "") +
     (config.siteUrl ? `<p><a href="${esc(config.siteUrl)}">Open the tracker</a></p>` : "");
   const subject = n ? `jobsNow: ${n} new posting${n !== 1 ? "s" : ""} (${label})` : `jobsNow: No new posting (${label})`;
-  await sendEmail(subject, lines.join("\n"), html);
+  return sendEmail(subject, lines.join("\n"), html);
 }

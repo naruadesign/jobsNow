@@ -99,8 +99,15 @@ export default function App() {
 
   const times = scanTimesLabel(data?.scan_hours ?? [7, 13, 19]);
 
+  const env = data?.env;
+
   return (
     <div className="wrap">
+      {env && env !== "production" ? (
+        <p className={"envbar " + env} role="note">
+          {env === "staging" ? "Staging" : "Development"}: test copy, not the live jobsNow site.
+        </p>
+      ) : null}
       <header>
         <h1>
           jobs<span>Now</span>

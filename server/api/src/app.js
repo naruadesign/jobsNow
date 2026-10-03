@@ -36,6 +36,7 @@ export function createApp() {
     const limit = Math.min(Math.max(Number(req.query.limit) || 200, 1), config.keepRuns);
     res.json({
       generated_at: new Date().toISOString(),
+      env: config.appEnv,
       scan_hours: config.scanHours,
       runs: db.listRuns(limit),
       marks: db.getMarks(),

@@ -21,15 +21,16 @@ const commands = {
     if (r) console.log(`${r.new} new posting(s), ${r.ok}/${r.total} sources answered`);
   },
   async "test-email"() {
-    await sendEmail("jobsNow test email", "Email alerts are working.", "<p>Email alerts are working.</p>");
-    console.log("Test email sent to", config.email.to);
+    const saved = await sendEmail("jobsNow test email", "Email alerts are working.", "<p>Email alerts are working.</p>");
+    console.log(saved ? `Test email saved to ${saved}` : `Test email sent to ${config.email.to}`);
   },
   async status() {
     const [last] = db.listRuns(1);
     console.log("Database:        ", db.DB_PATH);
     console.log("Last successful: ", db.getState("last_success_at") || "never");
     console.log("Runs recorded:   ", db.countRuns());
-    console.log("Email alerts:    ", config.email.enabled ? `on → ${config.email.to}` : "off");
+    console.log("Environment:     ", `${config.appEnv} (checks: ${config.scanMode}, email: ${config.email.transport})`);
+    console.log("Email alerts:    ", config.email.enabled ? `on → ${config.email.transport === "file" ? "saved to outbox/" : config.email.to}` : "off");
     if (last) {
       console.log(`Last scan:        ${windowLabel(last.window_start, last.run_at)}, ${last.postings.length} new`);
       for (const h of last.health.filter((x) => !x.ok)) console.log(`  failed: ${h.source} — ${h.error}`);

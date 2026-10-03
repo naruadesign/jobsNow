@@ -77,4 +77,6 @@ html,body{margin:0}
 .msg{font-size:13px}
 .msg.bad{color:var(--bad)}
 .msg.ok{color:var(--ok)}
+.envbar{margin:0;padding:8px 12px;border-radius:8px;font:600 13px var(--f-mono);letter-spacing:.02em;background:var(--fresh-soft);color:var(--fresh);border:1px solid var(--fresh)}
+.envbar.staging{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
