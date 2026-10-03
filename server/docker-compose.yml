@@ -27,11 +27,13 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+    # No ${VAR:?} checks here: Compose evaluates them even for staging, which has no Caddy.
+    # jobsnow-deploy checks these exist in the production .env instead.
     environment:
-      DOMAIN: ${DOMAIN:?Set DOMAIN in the .env file}
-      STAGING_DOMAIN: ${STAGING_DOMAIN:?Set STAGING_DOMAIN in the production .env file}
+      DOMAIN: ${DOMAIN}
+      STAGING_DOMAIN: ${STAGING_DOMAIN:-}
       STAGING_USER: ${STAGING_USER:-jobsnow}
-      STAGING_PASSWORD_HASH: ${STAGING_PASSWORD_HASH:?Set STAGING_PASSWORD_HASH in the production .env file}
+      STAGING_PASSWORD_HASH: ${STAGING_PASSWORD_HASH:-}
     volumes:
       - ./caddy:/etc/caddy:ro           # a folder, so a new Caddyfile from a deploy is seen on reload
       - caddy-data:/data

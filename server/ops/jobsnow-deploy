@@ -25,6 +25,11 @@ flock -w 600 9 || { echo "another deploy is still running" >&2; exit 1; }
 
 [ -f "$DIR/.env" ] || { echo "$DIR/.env is missing" >&2; exit 1; }
 grep -q "^APP_ENV=$ENV$" "$DIR/.env" || { echo "$DIR/.env must contain APP_ENV=$ENV" >&2; exit 1; }
+REQUIRED="DOMAIN COMPOSE_PROJECT_NAME"
+[ "$ENV" = production ] && REQUIRED="$REQUIRED COMPOSE_PROFILES STAGING_DOMAIN STAGING_PASSWORD_HASH"
+for k in $REQUIRED; do
+  grep -qE "^$k=.+" "$DIR/.env" || { echo "$DIR/.env is missing $k" >&2; exit 1; }
+done
 
 # 1. Fetch and verify the commit.
 [ -d "$REPO" ] || git clone -q --mirror "$REMOTE" "$REPO"
