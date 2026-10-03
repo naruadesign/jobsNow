@@ -1,0 +1,10 @@
+{
+ "notify": true,
+ "email": {
+  "enabled": false,
+  "to": "",
+  "from": ""
+ },
+ "max_catchup_days": 7,
+ "keep_runs": 400
+}

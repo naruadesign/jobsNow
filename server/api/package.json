@@ -1,0 +1,17 @@
+{
+  "name": "jobsnow-api",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env.dev --watch src/index.js",
+    "cli": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env.dev src/cli.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "nodemailer": "^10.0.13"
+  }
+}

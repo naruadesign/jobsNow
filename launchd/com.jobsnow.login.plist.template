@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- jobsNow catch-up at login: covers runs missed while the Mac was shut down.
+     Runs only if the last successful scan is more than 11 hours old. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.jobsnow.login</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PYTHON__</string>
+    <string>__ROOT__/agent/jobsnow.py</string>
+    <string>run</string>
+    <string>--if-due</string><string>11</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>__LOGDIR__/jobsnow.log</string>
+  <key>StandardErrorPath</key><string>__LOGDIR__/jobsnow.log</string>
+  <key>ProcessType</key><string>Background</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+</dict>
+</plist>

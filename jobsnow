@@ -1,0 +1,7 @@
+#!/bin/bash
+# Shortcut: ./jobsnow <command>   (same as python3 agent/jobsnow.py <command>)
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+for c in /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3; do
+  [ -x "$c" ] && exec "$c" "$ROOT/agent/jobsnow.py" "$@"
+done
+echo "Python 3 not found. Run: xcode-select --install" >&2; exit 1

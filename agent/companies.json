@@ -1,0 +1,677 @@
+{
+ "companies": [
+  {
+   "rank": 1,
+   "name": "Amazon",
+   "ats": "amazon"
+  },
+  {
+   "rank": 2,
+   "name": "Walmart",
+   "ats": "workday",
+   "tenant": "walmart",
+   "instance": "wd5",
+   "site": "WalmartExternal"
+  },
+  {
+   "rank": 6,
+   "name": "CVS Health",
+   "ats": "workday",
+   "tenant": "cvshealth",
+   "instance": "wd1",
+   "site": "CVS_Health_Careers"
+  },
+  {
+   "rank": 8,
+   "name": "McKesson",
+   "ats": "workday",
+   "tenant": "mckesson",
+   "instance": "wd3",
+   "site": "External_Careers"
+  },
+  {
+   "rank": 10,
+   "name": "Cencora",
+   "ats": "workday",
+   "tenant": "myhrabc",
+   "instance": "wd5",
+   "site": "Global"
+  },
+  {
+   "rank": 11,
+   "name": "Microsoft",
+   "ats": "eightfold",
+   "host": "apply.careers.microsoft.com",
+   "domain": "microsoft.com"
+  },
+  {
+   "rank": 12,
+   "name": "JPMorgan Chase",
+   "ats": "oracle_hcm",
+   "host": "jpmc.fa.oraclecloud.com",
+   "site": "CX_1001"
+  },
+  {
+   "rank": 14,
+   "name": "Cigna Group",
+   "ats": "workday",
+   "tenant": "cigna",
+   "instance": "wd5",
+   "site": "cignacareers"
+  },
+  {
+   "rank": 15,
+   "name": "Cardinal Health",
+   "ats": "workday",
+   "tenant": "cardinalhealth",
+   "instance": "wd1",
+   "site": "EXT"
+  },
+  {
+   "rank": 16,
+   "name": "Nvidia",
+   "ats": "workday",
+   "tenant": "nvidia",
+   "instance": "wd5",
+   "site": "NVIDIAExternalCareerSite"
+  },
+  {
+   "rank": 18,
+   "name": "Elevance Health",
+   "ats": "workday",
+   "tenant": "elevancehealth",
+   "instance": "wd1",
+   "site": "ANT"
+  },
+  {
+   "rank": 19,
+   "name": "Centene",
+   "ats": "workday",
+   "tenant": "centene",
+   "instance": "wd5",
+   "site": "Centene_External"
+  },
+  {
+   "rank": 20,
+   "name": "Bank of America",
+   "ats": "workday",
+   "tenant": "ghr",
+   "instance": "wd1",
+   "site": "Lateral-US"
+  },
+  {
+   "rank": 21,
+   "name": "Chevron",
+   "ats": "workday",
+   "tenant": "chevron",
+   "instance": "wd5",
+   "site": "jobs"
+  },
+  {
+   "rank": 23,
+   "name": "General Motors",
+   "ats": "workday",
+   "tenant": "generalmotors",
+   "instance": "wd5",
+   "site": "Careers_GM"
+  },
+  {
+   "rank": 24,
+   "name": "Citigroup",
+   "ats": "workday",
+   "tenant": "citi",
+   "instance": "wd5",
+   "site": "2"
+  },
+  {
+   "rank": 25,
+   "name": "Home Depot",
+   "ats": "workday",
+   "tenant": "homedepot",
+   "instance": "wd5",
+   "site": "CareerDepot"
+  },
+  {
+   "rank": 26,
+   "name": "Fannie Mae",
+   "ats": "workday",
+   "tenant": "fanniemae",
+   "instance": "wd1",
+   "site": "FannieMaeCareers"
+  },
+  {
+   "rank": 28,
+   "name": "Verizon",
+   "ats": "workday",
+   "tenant": "verizon",
+   "instance": "wd12",
+   "site": "verizon-careers"
+  },
+  {
+   "rank": 30,
+   "name": "Marathon Petroleum",
+   "ats": "workday",
+   "tenant": "mpc",
+   "instance": "wd1",
+   "site": "MPCCareers"
+  },
+  {
+   "rank": 34,
+   "name": "Humana",
+   "ats": "workday",
+   "tenant": "humana",
+   "instance": "wd5",
+   "site": "Humana_External_Career_Site"
+  },
+  {
+   "rank": 35,
+   "name": "AT&T",
+   "ats": "workday",
+   "tenant": "att",
+   "instance": "wd1",
+   "site": "ATTGeneral"
+  },
+  {
+   "rank": 37,
+   "name": "Comcast",
+   "ats": "workday",
+   "tenant": "comcast",
+   "instance": "wd5",
+   "site": "Comcast_Careers"
+  },
+  {
+   "rank": 38,
+   "name": "Wells Fargo",
+   "ats": "workday",
+   "tenant": "wf",
+   "instance": "wd1",
+   "site": "WellsFargoJobs"
+  },
+  {
+   "rank": 39,
+   "name": "Morgan Stanley",
+   "ats": "workday",
+   "tenant": "ms",
+   "instance": "wd5",
+   "site": "External"
+  },
+  {
+   "rank": 41,
+   "name": "Dell Technologies",
+   "ats": "workday",
+   "tenant": "dell",
+   "instance": "wd1",
+   "site": "External"
+  },
+  {
+   "rank": 42,
+   "name": "Target",
+   "ats": "workday",
+   "tenant": "target",
+   "instance": "wd5",
+   "site": "targetcareers"
+  },
+  {
+   "rank": 44,
+   "name": "Walt Disney",
+   "ats": "workday",
+   "tenant": "disney",
+   "instance": "wd5",
+   "site": "disneycareer"
+  },
+  {
+   "rank": 45,
+   "name": "Johnson & Johnson",
+   "ats": "workday",
+   "tenant": "jj",
+   "instance": "wd5",
+   "site": "JJ"
+  },
+  {
+   "rank": 47,
+   "name": "Boeing",
+   "ats": "workday",
+   "tenant": "boeing",
+   "instance": "wd1",
+   "site": "EXTERNAL_CAREERS"
+  },
+  {
+   "rank": 49,
+   "name": "RTX",
+   "ats": "workday",
+   "tenant": "globalhr",
+   "instance": "wd5",
+   "site": "REC_RTX_Ext_Gateway"
+  },
+  {
+   "rank": 50,
+   "name": "FedEx",
+   "ats": "workday",
+   "tenant": "fedex",
+   "instance": "wd1",
+   "site": "FDW_External_Career_Site"
+  },
+  {
+   "rank": 52,
+   "name": "Lowe's",
+   "ats": "workday",
+   "tenant": "lowes",
+   "instance": "wd5",
+   "site": "LWS_External_CS"
+  },
+  {
+   "rank": 55,
+   "name": "Sysco",
+   "ats": "workday",
+   "tenant": "sysco",
+   "instance": "wd5",
+   "site": "syscocareers"
+  },
+  {
+   "rank": 63,
+   "name": "Capital One",
+   "ats": "workday",
+   "tenant": "capitalone",
+   "instance": "wd12",
+   "site": "Capital_One"
+  },
+  {
+   "rank": 64,
+   "name": "Allstate",
+   "ats": "workday",
+   "tenant": "allstate",
+   "instance": "wd5",
+   "site": "allstate_careers"
+  },
+  {
+   "rank": 65,
+   "name": "Caterpillar",
+   "ats": "workday",
+   "tenant": "cat",
+   "instance": "wd5",
+   "site": "CaterpillarCareers"
+  },
+  {
+   "rank": 67,
+   "name": "Eli Lilly",
+   "ats": "workday",
+   "tenant": "lilly",
+   "instance": "wd5",
+   "site": "LLY"
+  },
+  {
+   "rank": 68,
+   "name": "Merck",
+   "ats": "workday",
+   "tenant": "msd",
+   "instance": "wd5",
+   "site": "SearchJobs"
+  },
+  {
+   "rank": 69,
+   "name": "Nationwide",
+   "ats": "workday",
+   "tenant": "nationwide",
+   "instance": "wd1",
+   "site": "Nationwide_Career"
+  },
+  {
+   "rank": 70,
+   "name": "Broadcom",
+   "ats": "workday",
+   "tenant": "broadcom",
+   "instance": "wd1",
+   "site": "External_Career"
+  },
+  {
+   "rank": 73,
+   "name": "Pfizer",
+   "ats": "workday",
+   "tenant": "pfizer",
+   "instance": "wd1",
+   "site": "PfizerCareers"
+  },
+  {
+   "rank": 74,
+   "name": "TD Synnex",
+   "ats": "workday",
+   "tenant": "synnex",
+   "instance": "wd5",
+   "site": "TDSYNNEXCareers"
+  },
+  {
+   "rank": 78,
+   "name": "Prudential Financial",
+   "ats": "workday",
+   "tenant": "pru",
+   "instance": "wd5",
+   "site": "Careers"
+  },
+  {
+   "rank": 79,
+   "name": "TJX",
+   "ats": "workday",
+   "tenant": "tjx",
+   "instance": "wd1",
+   "site": "TJX_EXTERNAL"
+  },
+  {
+   "rank": 82,
+   "name": "Oracle",
+   "ats": "oracle_hcm",
+   "host": "eeho.fa.us2.oraclecloud.com",
+   "site": "CX_45001"
+  },
+  {
+   "rank": 83,
+   "name": "Cisco Systems",
+   "ats": "workday",
+   "tenant": "cisco",
+   "instance": "wd5",
+   "site": "Cisco_Careers"
+  },
+  {
+   "rank": 84,
+   "name": "HP",
+   "ats": "workday",
+   "tenant": "hp",
+   "instance": "wd5",
+   "site": "ExternalCareerSite"
+  },
+  {
+   "rank": 87,
+   "name": "Tyson Foods",
+   "ats": "workday",
+   "tenant": "tysonfoods",
+   "instance": "wd5",
+   "site": "TSN"
+  },
+  {
+   "rank": 88,
+   "name": "Intel",
+   "ats": "workday",
+   "tenant": "intel",
+   "instance": "wd1",
+   "site": "External"
+  },
+  {
+   "rank": 90,
+   "name": "Ingram Micro",
+   "ats": "workday",
+   "tenant": "ingrammicro",
+   "instance": "wd5",
+   "site": "IngramMicro"
+  },
+  {
+   "rank": 91,
+   "name": "General Dynamics (GDIT)",
+   "ats": "workday",
+   "tenant": "gdit",
+   "instance": "wd5",
+   "site": "External_Career_Site"
+  },
+  {
+   "rank": 93,
+   "name": "USAA",
+   "ats": "workday",
+   "tenant": "usaa",
+   "instance": "wd1",
+   "site": "USAAJOBSWD"
+  },
+  {
+   "rank": 94,
+   "name": "TIAA",
+   "ats": "workday",
+   "tenant": "tiaa",
+   "instance": "wd1",
+   "site": "Search"
+  },
+  {
+   "rank": 96,
+   "name": "Travelers",
+   "ats": "workday",
+   "tenant": "travelers",
+   "instance": "wd5",
+   "site": "External"
+  },
+  {
+   "rank": 97,
+   "name": "Bristol-Myers Squibb",
+   "ats": "workday",
+   "tenant": "bristolmyerssquibb",
+   "instance": "wd5",
+   "site": "BMS"
+  },
+  {
+   "rank": 98,
+   "name": "Coca-Cola",
+   "ats": "workday",
+   "tenant": "coke",
+   "instance": "wd1",
+   "site": "coca-cola-careers"
+  },
+  {
+   "rank": 99,
+   "name": "Nike",
+   "ats": "workday",
+   "tenant": "nike",
+   "instance": "wd1",
+   "site": "nke"
+  },
+  {
+   "rank": 100,
+   "name": "MassMutual",
+   "ats": "workday",
+   "tenant": "massmutual",
+   "instance": "wd1",
+   "site": "MMCareers"
+  }
+ ],
+ "web_search_companies": [
+  {
+   "rank": 3,
+   "name": "UnitedHealth Group / Optum",
+   "careers_site": "careers.unitedhealthgroup.com"
+  },
+  {
+   "rank": 4,
+   "name": "Apple",
+   "careers_site": "jobs.apple.com"
+  },
+  {
+   "rank": 5,
+   "name": "Alphabet (Google)",
+   "careers_site": "google.com/about/careers"
+  },
+  {
+   "rank": 7,
+   "name": "Berkshire Hathaway",
+   "careers_site": null
+  },
+  {
+   "rank": 9,
+   "name": "Exxon Mobil",
+   "careers_site": "jobs.exxonmobil.com"
+  },
+  {
+   "rank": 13,
+   "name": "Costco",
+   "careers_site": "costco.com"
+  },
+  {
+   "rank": 17,
+   "name": "Meta",
+   "careers_site": "metacareers.com"
+  },
+  {
+   "rank": 22,
+   "name": "Ford Motor",
+   "careers_site": "efds.fa.em5.oraclecloud.com"
+  },
+  {
+   "rank": 27,
+   "name": "Kroger",
+   "careers_site": "jobs.kroger.com"
+  },
+  {
+   "rank": 29,
+   "name": "Phillips 66",
+   "careers_site": null
+  },
+  {
+   "rank": 31,
+   "name": "StoneX",
+   "careers_site": null
+  },
+  {
+   "rank": 32,
+   "name": "State Farm",
+   "careers_site": "jobs.statefarm.com"
+  },
+  {
+   "rank": 33,
+   "name": "Freddie Mac",
+   "careers_site": "careers.freddiemac.com"
+  },
+  {
+   "rank": 36,
+   "name": "Goldman Sachs",
+   "careers_site": "higher.gs.com"
+  },
+  {
+   "rank": 40,
+   "name": "Valero",
+   "careers_site": null
+  },
+  {
+   "rank": 43,
+   "name": "Tesla",
+   "careers_site": "tesla.com/careers"
+  },
+  {
+   "rank": 46,
+   "name": "PepsiCo",
+   "careers_site": "pepsicojobs.com"
+  },
+  {
+   "rank": 48,
+   "name": "UPS",
+   "careers_site": "jobs-ups.com"
+  },
+  {
+   "rank": 51,
+   "name": "Progressive",
+   "careers_site": "careers.progressive.com"
+  },
+  {
+   "rank": 53,
+   "name": "Energy Transfer",
+   "careers_site": null
+  },
+  {
+   "rank": 54,
+   "name": "Procter & Gamble",
+   "careers_site": "pgcareers.com"
+  },
+  {
+   "rank": 56,
+   "name": "American Express",
+   "careers_site": "aexp.eightfold.ai"
+  },
+  {
+   "rank": 57,
+   "name": "Albertsons",
+   "careers_site": null
+  },
+  {
+   "rank": 58,
+   "name": "Archer Daniels Midland",
+   "careers_site": null
+  },
+  {
+   "rank": 59,
+   "name": "MetLife",
+   "careers_site": "metlifecareers.com"
+  },
+  {
+   "rank": 60,
+   "name": "HCA Healthcare",
+   "careers_site": null
+  },
+  {
+   "rank": 61,
+   "name": "Lockheed Martin",
+   "careers_site": "lockheedmartinjobs.com"
+  },
+  {
+   "rank": 62,
+   "name": "New York Life",
+   "careers_site": null
+  },
+  {
+   "rank": 66,
+   "name": "IBM",
+   "careers_site": "ibm.com/careers"
+  },
+  {
+   "rank": 71,
+   "name": "Delta Air Lines",
+   "careers_site": "delta.avature.net"
+  },
+  {
+   "rank": 72,
+   "name": "Publix",
+   "careers_site": null
+  },
+  {
+   "rank": 75,
+   "name": "ConocoPhillips",
+   "careers_site": null
+  },
+  {
+   "rank": 76,
+   "name": "Galaxy Digital",
+   "careers_site": null
+  },
+  {
+   "rank": 77,
+   "name": "AbbVie",
+   "careers_site": "careers.abbvie.com"
+  },
+  {
+   "rank": 80,
+   "name": "Performance Food Group",
+   "careers_site": null
+  },
+  {
+   "rank": 81,
+   "name": "United Airlines",
+   "careers_site": "careers.united.com"
+  },
+  {
+   "rank": 85,
+   "name": "Charter Communications",
+   "careers_site": "jobs.spectrum.com"
+  },
+  {
+   "rank": 86,
+   "name": "American Airlines",
+   "careers_site": "jobs.aa.com"
+  },
+  {
+   "rank": 89,
+   "name": "Enterprise Products",
+   "careers_site": null
+  },
+  {
+   "rank": 92,
+   "name": "Uber",
+   "careers_site": "uber.com/careers"
+  },
+  {
+   "rank": 95,
+   "name": "Liberty Mutual",
+   "careers_site": "jobs.libertymutualgroup.com"
+  }
+ ]
+}

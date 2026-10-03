@@ -1,0 +1,39 @@
+# Runs on your server:  cd ~/jobsnow/server && docker compose up -d --build
+# Settings come from server/.env (copy .env.example; never upload a real .env anywhere public).
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: jobsnow-app
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data                # server/data: database + daily backups (same folder layout as on the Mac)
+    expose:
+      - "3000"
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:                            # web server: HTTPS certificates (Let's Encrypt) are automatic
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in server/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  caddy-data:
+  caddy-config:

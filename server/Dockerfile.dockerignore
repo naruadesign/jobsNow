@@ -1,0 +1,11 @@
+# Only send what the Dockerfile copies
+*
+!agent/scan.py
+!agent/companies.json
+!server/api/package.json
+!server/api/package-lock.json
+!server/api/src
+!server/web
+server/web/node_modules
+server/web/dist
+server/web/*.tsbuildinfo
